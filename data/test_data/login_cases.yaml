@@ -1,0 +1,101 @@
+# 登录接口测试用例数据
+# 支持多个测试场景
+
+test_cases:
+  - case_id: login_001
+    case_name: 正常登录_账号密码正确
+    enabled: true
+    request:
+      method: POST
+      url: /api/v1/login
+      json:
+        username: admin
+        password: admin123
+    validate:
+      - type: status_code
+        expected: 200
+      - type: json_value
+        json_path: code
+        expected: 0
+      - type: json_value
+        json_path: message
+        expected: 登录成功
+      - type: json_contains_key
+        key: data.token
+    extract:
+      - name: token
+        json_path: data.token
+  
+  - case_id: login_002
+    case_name: 登录失败_密码错误
+    enabled: true
+    request:
+      method: POST
+      url: /api/v1/login
+      json:
+        username: admin
+        password: wrong_password
+    validate:
+      - type: status_code
+        expected: 200
+      - type: json_value
+        json_path: code
+        expected: 1001
+      - type: json_value
+        json_path: message
+        expected: 用户名或密码错误
+  
+  - case_id: login_003
+    case_name: 登录失败_用户名为空
+    enabled: true
+    request:
+      method: POST
+      url: /api/v1/login
+      json:
+        username: ""
+        password: admin123
+    validate:
+      - type: status_code
+        expected: 200
+      - type: json_value
+        json_path: code
+        expected: 1002
+      - type: json_contains_key
+        key: message
+  
+  - case_id: login_004
+    case_name: 登录失败_密码为空
+    enabled: true
+    request:
+      method: POST
+      url: /api/v1/login
+      json:
+        username: admin
+        password: ""
+    validate:
+      - type: status_code
+        expected: 200
+      - type: json_value
+        json_path: code
+        expected: 1002
+  
+  - case_id: login_005
+    case_name: 加密登录_MD5密码
+    enabled: true
+    request:
+      method: POST
+      url: /api/v1/login/encrypted
+      json:
+        username: admin
+        password_md5: ${password_md5}
+    setup:
+      - action: set_variable
+        name: password_md5
+        value_type: md5
+        value: admin123
+    validate:
+      - type: status_code
+        expected: 200
+      - type: json_value
+        json_path: code
+        expected: 0

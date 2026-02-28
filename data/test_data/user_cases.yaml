@@ -1,0 +1,155 @@
+# 用户接口测试用例数据
+
+test_cases:
+  - case_id: user_001
+    case_name: 获取用户信息_成功
+    enabled: true
+    dependencies:
+      - login_001  # 依赖登录用例获取token
+    request:
+      method: GET
+      url: /api/v1/user/info
+      params:
+        user_id: 1001
+      headers:
+        Authorization: Bearer ${token}
+    validate:
+      - type: status_code
+        expected: 200
+      - type: json_value
+        json_path: code
+        expected: 0
+      - type: json_contains_key
+        key: data.user_id
+      - type: json_contains_key
+        key: data.username
+      - type: json_type
+        json_path: data.user_id
+        expected_type: int
+  
+  - case_id: user_002
+    case_name: 创建用户_成功
+    enabled: true
+    dependencies:
+      - login_001
+    request:
+      method: POST
+      url: /api/v1/user/create
+      headers:
+        Authorization: Bearer ${token}
+      json:
+        username: ${random_username}
+        email: ${random_email}
+        phone: ${random_phone}
+        age: 25
+        address: 北京市朝阳区
+    setup:
+      - action: set_variable
+        name: random_username
+        value_type: random_name
+      - action: set_variable
+        name: random_email
+        value_type: random_email
+      - action: set_variable
+        name: random_phone
+        value_type: random_phone
+    validate:
+      - type: status_code
+        expected: 200
+      - type: json_value
+        json_path: code
+        expected: 0
+      - type: json_contains_key
+        key: data.user_id
+    extract:
+      - name: new_user_id
+        json_path: data.user_id
+  
+  - case_id: user_003
+    case_name: 更新用户信息_成功
+    enabled: true
+    dependencies:
+      - login_001
+      - user_002  # 依赖创建用户用例
+    request:
+      method: PUT
+      url: /api/v1/user/update
+      headers:
+        Authorization: Bearer ${token}
+      json:
+        user_id: ${new_user_id}
+        age: 30
+        address: 上海市浦东新区
+    validate:
+      - type: status_code
+        expected: 200
+      - type: json_value
+        json_path: code
+        expected: 0
+      - type: json_value
+        json_path: message
+        expected: 更新成功
+  
+  - case_id: user_004
+    case_name: 删除用户_成功
+    enabled: true
+    dependencies:
+      - login_001
+      - user_002
+    request:
+      method: DELETE
+      url: /api/v1/user/delete
+      headers:
+        Authorization: Bearer ${token}
+      params:
+        user_id: ${new_user_id}
+    validate:
+      - type: status_code
+        expected: 200
+      - type: json_value
+        json_path: code
+        expected: 0
+  
+  - case_id: user_005
+    case_name: 获取用户列表_分页查询
+    enabled: true
+    dependencies:
+      - login_001
+    request:
+      method: GET
+      url: /api/v1/user/list
+      headers:
+        Authorization: Bearer ${token}
+      params:
+        page: 1
+        page_size: 10
+    validate:
+      - type: status_code
+        expected: 200
+      - type: json_value
+        json_path: code
+        expected: 0
+      - type: json_contains_key
+        key: data.list
+      - type: json_type
+        json_path: data.list
+        expected_type: list
+      - type: json_contains_key
+        key: data.total
+  
+  - case_id: user_006
+    case_name: 获取用户信息_未授权
+    enabled: true
+    request:
+      method: GET
+      url: /api/v1/user/info
+      params:
+        user_id: 1001
+    validate:
+      - type: status_code
+        expected: 401
+      - type: json_value
+        json_path: code
+        expected: 401
+      - type: json_contains_key
+        key: message

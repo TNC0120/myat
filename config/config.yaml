@@ -1,0 +1,65 @@
+# 环境配置文件
+environments:
+  dev:
+    base_url: "http://dev-api.example.com"
+    db:
+      host: "127.0.0.1"
+      port: 3306
+      user: "root"
+      password: "123456"
+      database: "test_db"
+    redis:
+      host: "127.0.0.1"
+      port: 6379
+      password: ""
+      db: 0
+    
+  test:
+    base_url: "http://test-api.example.com"
+    db:
+      host: "192.168.1.100"
+      port: 3306
+      user: "test_user"
+      password: "test_pass"
+      database: "test_db"
+    redis:
+      host: "192.168.1.100"
+      port: 6379
+      password: "test_redis"
+      db: 0
+      
+  prod:
+    base_url: "https://api.example.com"
+    db:
+      host: "prod-db.example.com"
+      port: 3306
+      user: "prod_user"
+      password: "prod_pass"
+      database: "prod_db"
+    redis:
+      host: "prod-redis.example.com"
+      port: 6379
+      password: "prod_redis"
+      db: 0
+
+# 默认环境
+default_env: "dev"
+
+# 全局配置
+global:
+  timeout: 30                    # 请求超时时间（秒）
+  retry_times: 2                 # 失败重试次数
+  log_level: "INFO"              # 日志级别：DEBUG/INFO/WARNING/ERROR
+  max_log_size: 10               # 单个日志文件最大size（MB）
+  log_backup_count: 5            # 日志备份数量
+  
+# 加密配置
+crypto:
+  aes_key: "1234567890123456"    # AES密钥（16/24/32字节）
+  aes_iv: "1234567890123456"     # AES初始向量（16字节）
+
+# 报告配置
+report:
+  title: "接口自动化测试报告"
+  tester: "测试团队"
+  description: "企业级接口自动化测试框架"

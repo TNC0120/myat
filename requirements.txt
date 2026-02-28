@@ -1,0 +1,29 @@
+# 核心依赖
+pytest==7.4.3
+pytest-html==4.1.1
+pytest-xdist==3.5.0
+pytest-rerunfailures==12.0
+pytest-ordering==0.6
+allure-pytest==2.13.2
+
+# HTTP请求
+requests==2.31.0
+
+# 数据处理
+PyYAML==6.0.1
+openpyxl==3.1.2
+jsonpath==0.82
+
+# 数据库
+pymysql==1.1.0
+redis==5.0.1
+
+# 加密
+pycryptodome==3.19.0
+
+# 日志美化
+colorlog==6.8.0
+
+# 其他工具
+faker==20.1.0
+jmespath==1.0.1
